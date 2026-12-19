@@ -5,10 +5,10 @@
 int main()
 {
     int fd ;
-    char buffer[1000];
+    char buffer[9];
     int bytes;
     fd= open("text.txt", O_RDONLY);
-    bytes = read(fd, buffer, 1000);
+    bytes = read(fd, buffer, 9);
     buffer[bytes] = '\0';
     printf("Read: %s\n", buffer);
     printf("%i",bytes);
