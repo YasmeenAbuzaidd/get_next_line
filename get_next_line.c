@@ -17,6 +17,8 @@ int find_newline(char *c)
     int i;
 
     i = 0;
+    if (!c)
+        return (-1);
     while (c[i])
     {
         if(c[i] == '\n')
@@ -38,6 +40,18 @@ void copy_cont(char *src, int bytes, char *dest, int start)
     }
 }
 
+int len(char *s)
+{
+    int i;
+
+    i = 0;
+    if (!s)
+        return (0);
+    while (s[i])
+        i++;
+    return (i);
+}
+
 char *str_join(char *s, char *buffer, int bytes)
 {
     char    *str;
@@ -54,49 +68,75 @@ char *str_join(char *s, char *buffer, int bytes)
     return (str);
 }
 
-int len(char *s)
+int read_and_join(int fd, char **s)
 {
-    int i;
+    char	buffer[BUFFER_SIZE + 1];
+    int		bytes;
 
-    i = 0;
-    if (!s)
-        return (0);
-    while (s[i])
-        i++;
-    return (i);
+    bytes = read(fd, buffer, BUFFER_SIZE);
+    if (bytes <= 0)
+        return (bytes);
+    buffer[bytes] = '\0';
+    *s = str_join(*s, buffer, bytes);
+    if (!*s)
+        return (-1);
+    return (bytes);
 }
 
 char *get_next_line(int fd)
 {
-    char buffer[BUFFER_SIZE + 1];
     static char *s;
     int bytes;
+    int newline;
+    int remain;
+    int i;
     char *line;
 
+    i = 0;
     if (fd < 0)
-        return (NULL);
-    bytes = read(fd, buffer, BUFFER_SIZE);
+    return (NULL);
+    if (find_newline(s) == -1)
+{
+    bytes = read_and_join(fd, &s);
+    while (bytes > 0 && find_newline(s) == -1)
+        bytes = read_and_join(fd, &s);
     if (bytes == -1)
         return (NULL);
-    if (bytes == 0)
-    {
-        if (len(s) == 0)
-            return (NULL);
+    if (bytes == 0 && len(s) == 0)
+        return (NULL);
+}
+    newline = find_newline(s);
+    if (newline != -1)
+        line = malloc(newline + 2);
+    else
         line = malloc(len(s) + 1);
-        if (!line)
-            return (NULL);
-        copy_cont(s, len(s), line);
-        free(s);
-        return (line);
-    }
-    buffer[bytes] = '\0';
-    s = str_join(s, buffer, bytes);
-    line = malloc(bytes + 1);
     if (!line)
         return (NULL);
-    if (find_newline(s) != -1)
-        copy_cont(s, find_newline(s) + 1, line);
+    if (newline != -1)
+    {
+        copy_cont(s, newline + 1, line, 0);
+        line[newline + 1] = '\0';
+        remain = len(s) - (newline + 1);
+    }
     else
-        copy_cont(s, bytes, line);
+    {
+        copy_cont(s, len(s), line, 0);
+        line[len(s)] = '\0';
+        remain = 0;
+    }
+    if (newline != -1)
+    {
+        while (i < remain)
+        {
+            s[i] = s[newline + 1 + i];
+            i++;
+        }
+        s[remain] = '\0';
+    }
+    else
+    {
+        free(s);
+        s = NULL;
+    }
     return (line);
 }
