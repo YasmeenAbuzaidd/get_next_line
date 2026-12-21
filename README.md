@@ -110,7 +110,7 @@ Include the project header in your C file:
 
 The `get_next_line()` function can be tested using a `main.c` file that opens a file and calls the function repeatedly to read it line by line.
 
-Example:
+Example main.c:
 
 ```c
 #include "get_next_line.h"
