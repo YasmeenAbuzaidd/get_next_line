@@ -141,7 +141,7 @@ int main(void)
 
 - [GeeksforGeeks – Static Variables in C](https://www.geeksforgeeks.org/c/static-variables-in-c/) — Understanding static variables and their lifetime.
 - [Linux man-pages – read()](https://man7.org/linux/man-pages/man2/read.2.html) — Understanding the `read()` system call.
-- AI tools were used as a learning aid to support a deeper understanding of the project concepts.
+- AI tools were used as a learning aid to clarify project concepts, understand debugging and testing issues, and improve the understanding of file descriptors, static variables, and memory management.
 
 The project implementation was written and tested by me.
 
